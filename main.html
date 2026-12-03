@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -45,6 +46,7 @@
             let graTrwa = false;
             let graWstrzymana = false;
 
+            // Odczytywanie zapisanych wyników
             $("#rekord_ostatni").text(localStorage.getItem("ostatni_wynik") || 0);
             $("#rekord_najlepszy").text(localStorage.getItem("wynik_pamiec_najlepszy") || 0);
 
@@ -128,7 +130,7 @@
                 }, 1000);
             }
 
-            // Zakończenie gry i wyświetlenie odpowiedniego ekranu
+            // Zakończenie gry
             function zakonczGre(przyczyna){
 
                 if(!graTrwa){
@@ -161,14 +163,18 @@
                 $("#nakladka_konca").show();
             }
 
+            // Zapisywanie ostatniego i najlepszego wyniku
             function zapiszWynik(){
 
+                // Zapis ostatniego wyniku
                 localStorage.setItem("ostatni_wynik", liczbaPunktow);
 
                 $("#rekord_ostatni").text(liczbaPunktow);
 
+                // Odczyt najlepszego wyniku
                 let rekord = Number(localStorage.getItem("wynik_pamiec_najlepszy"));
 
+                // Sprawdzenie, czy aktualny wynik jest lepszy
                 if(liczbaPunktow > rekord){
                     localStorage.setItem("wynik_pamiec_najlepszy", liczbaPunktow);
                     $("#rekord_najlepszy").text(liczbaPunktow);
@@ -180,13 +186,11 @@
                 rozpocznijGre();
             });
 
-            // Ponowne rozpoczęcie gry
             $("#ponowny_start").on("click", function(e){
                 e.preventDefault();
                 rozpocznijGre();
             });
 
-            // Powrót do menu po zakończeniu gry
             $("#menu_po_grze").on("click", function(e){
                 e.preventDefault();
 
