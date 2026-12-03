@@ -95,6 +95,17 @@ body {
     position: absolute;
 }
 
+#licznik_punktow {
+    color: white;
+    -webkit-text-stroke: 1px black;
+    font-size: 40px;
+    text-shadow: 2px 2px 2px black;
+    position: fixed;
+    top: 3vh;
+    margin: 0;
+    right: 20px;
+}
+
 #panel_rekordow {
     background-color: rgb(0, 0, 0);
     border: 2px solid rgb(183, 0, 255);
