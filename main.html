@@ -130,7 +130,6 @@
                 }, 1000);
             }
 
-            // Zakończenie gry
             function zakonczGre(przyczyna){
 
                 if(!graTrwa){
@@ -163,18 +162,14 @@
                 $("#nakladka_konca").show();
             }
 
-            // Zapisywanie ostatniego i najlepszego wyniku
             function zapiszWynik(){
 
-                // Zapis ostatniego wyniku
                 localStorage.setItem("ostatni_wynik", liczbaPunktow);
 
                 $("#rekord_ostatni").text(liczbaPunktow);
 
-                // Odczyt najlepszego wyniku
                 let rekord = Number(localStorage.getItem("wynik_pamiec_najlepszy"));
 
-                // Sprawdzenie, czy aktualny wynik jest lepszy
                 if(liczbaPunktow > rekord){
                     localStorage.setItem("wynik_pamiec_najlepszy", liczbaPunktow);
                     $("#rekord_najlepszy").text(liczbaPunktow);
@@ -205,6 +200,7 @@
                 $("#menu_startowe").show();
             });
 
+            // Zatrzymywanie gry
             function zatrzymajGre(){
 
                 if(!graTrwa || graWstrzymana){
@@ -217,6 +213,7 @@
                 clearInterval(interwalCzasu);
             }
 
+            // Wznawianie gry
             function wznowGre(){
 
                 if(!graTrwa || !graWstrzymana){
@@ -251,6 +248,7 @@
 
             $(document).on("keydown", function(event){
 
+                // Blokowanie sterowania podczas pauzy lub po zakończeniu gry
                 if(!graTrwa || graWstrzymana){
                     return;
                 }
@@ -472,7 +470,7 @@
                                 szczurX += szczur.data("ruchX") * 3;
                                 szczurY += szczur.data("ruchY") * 3;
 
-                                //muszą byc niestety 2 ify bo takto zle sie obraca szczur
+                                // Muszą być dwa ify, żeby szczur prawidłowo się obracał
                                 if(szczurX < 0){
                                     szczur.data("ruchX", szczur.data("ruchX") * -1);
                                     szczur.css("transform", "scaleX(1)");
