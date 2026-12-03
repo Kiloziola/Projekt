@@ -23,15 +23,38 @@
 
             let liczbaPunktow = 0;
 
-            $("#start_gry").on("click", function(e){
-                e.preventDefault();
+            let szczurX = 0;
+            let szczurY = 0;
+
+            let kolejnyProgPunktow = 10;
+
+            let interwal_lapanie_szczurow;
+            let interwal_chodzenie_szczurow;
+
+            let szczury = [1, 1, 1, 1, 1];
+
+            let graTrwa = false;
+
+            function rozpocznijGre(){
+
+                liczbaPunktow = 0;
+                kolejnyProgPunktow = 10;
+
+                graTrwa = true;
+
+                szczury = [1, 1, 1, 1, 1];
+
+                for(let i = 1; i <= 5; i++){
+                    $("#szczur" + i).hide();
+                    $("#szczur" + i).removeData("kierunekSzczura");
+                    $("#szczur" + i).removeData("ruchX");
+                    $("#szczur" + i).removeData("ruchY");
+                }
+
+                $("#licznik_punktow").text("PUNKTY: " + liczbaPunktow);
 
                 $("#menu_startowe").hide();
                 $("#plansza_gry").show();
-
-                liczbaPunktow = 0;
-
-                $("#licznik_punktow").text("PUNKTY: " + liczbaPunktow);
 
                 positionX = Math.floor(Math.random() * ($("#pole_gry").width() - 80));
                 positionY = Math.floor(Math.random() * ($("#pole_gry").height() - 80));
@@ -48,9 +71,21 @@
                     "left": smiecX + "px",
                     "top": smiecY + "px"
                 });
+
+                chodzenieSzczurow();
+                lapanieSzczurow();
+            }
+
+            $("#start_gry").on("click", function(e){
+                e.preventDefault();
+                rozpocznijGre();
             });
 
             $(document).on("keydown", function(event){
+
+                if(!graTrwa){
+                    return;
+                }
 
                 if($("#plansza_gry").is(":hidden")){
                     return;
@@ -96,6 +131,11 @@
 
                     liczbaPunktow++;
 
+                    if(liczbaPunktow >= kolejnyProgPunktow){
+                        tworzSzczura();
+                        kolejnyProgPunktow += 10;
+                    }
+
                     $("#smiec").css({
                         "left": Math.floor(Math.random() * ($("#pole_gry").width() - 80)) + "px",
                         "top": Math.floor(Math.random() * ($("#pole_gry").height() - 80)) + "px"
@@ -104,6 +144,200 @@
                     $("#licznik_punktow").text("PUNKTY: " + liczbaPunktow);
                 }
             });
+
+            function zakonczGre(){
+
+                if(!graTrwa){
+                    return;
+                }
+
+                graTrwa = false;
+
+                clearInterval(interwal_lapanie_szczurow);
+                clearInterval(interwal_chodzenie_szczurow);
+
+                alert("PRZEGRAŁEŚ! SZCZUR CIĘ ZŁAPAŁ!");
+            }
+
+            function lapanieSzczurow(){
+
+                interwal_lapanie_szczurow = setInterval(function(){
+
+                    if(!graTrwa){
+                        return;
+                    }
+
+                    for(let i = 1; i <= 5; i++){
+
+                        let szczur = $("#szczur" + i);
+
+                        if(szczur.is(":visible")){
+
+                            if(
+                                positionX < parseInt(szczur.css("left")) + 80 &&
+                                positionX + 80 > parseInt(szczur.css("left")) &&
+                                positionY < parseInt(szczur.css("top")) + 80 &&
+                                positionY + 80 > parseInt(szczur.css("top"))
+                            ){
+
+                                zakonczGre();
+                                return;
+                            }
+                        }
+                    }
+
+                }, 10);
+            }
+
+            function tworzSzczura(){
+
+                for(let i = 1; i <= 5; i++){
+
+                    let szczur = $("#szczur" + i);
+
+                    if(szczur.is(":hidden")){
+
+                        let szczurX = Math.floor(Math.random() * ($("#pole_gry").width() - 80));
+                        let szczurY = Math.floor(Math.random() * ($("#pole_gry").height() - 80));
+
+                        szczur.css({
+                            "left": szczurX + "px",
+                            "top": szczurY + "px"
+                        });
+
+                        szczur.data("kierunekSzczura", Math.floor(Math.random() * 4) + 1);
+
+                        szczury[i - 1] = 1;
+
+                        szczur.show();
+
+                        break;
+                    }
+                }
+            }
+
+            function chodzenieSzczurow(){
+
+                interwal_chodzenie_szczurow = setInterval(function(){
+
+                    if(!graTrwa){
+                        return;
+                    }
+
+                    for(let i = 0; i < 5; i++){
+
+                        let szczur = $("#szczur" + (i + 1));
+                        let kierunekSzczura = szczur.data("kierunekSzczura");
+
+                        if(kierunekSzczura == 1){
+
+                            if(szczur.is(":visible")){
+
+                                let szczurX = szczur.position().left;
+                                szczurX += (5 * szczury[i]);
+
+                                if(szczurX + 80 >= $("#pole_gry").width()){
+                                    szczury[i] = -1;
+                                    szczur.css("transform", "scaleX(-1)");
+                                }
+
+                                if(szczurX <= 0){
+                                    szczury[i] = 1;
+                                    szczur.css("transform", "scaleX(1)");
+                                }
+
+                                szczur.css("left", szczurX + "px");
+                            }
+
+                        }else if(kierunekSzczura == 2){
+
+                            if(szczur.is(":visible")){
+
+                                let szczurY = szczur.position().top;
+                                szczurY += (4 * szczury[i]);
+
+                                if(szczurY + 80 >= $("#pole_gry").height()){
+                                    szczury[i] = -1;
+                                }
+
+                                if(szczurY <= 0){
+                                    szczury[i] = 1;
+                                }
+
+                                szczur.css("top", szczurY + "px");
+                            }
+
+                        }else if(kierunekSzczura == 3){
+
+                            if(szczur.is(":visible")){
+
+                                let szczurX = szczur.position().left;
+                                let szczurY = szczur.position().top;
+
+                                szczurX += (3 * szczury[i]);
+                                szczurY += (3 * szczury[i]);
+
+                                if(szczurX + 80 >= $("#pole_gry").width() || szczurY + 80 >= $("#pole_gry").height()){
+                                    szczury[i] = -1;
+                                    szczur.css("transform", "scaleX(-1)");
+                                }
+
+                                if(szczurX <= 0 || szczurY <= 0){
+                                    szczury[i] = 1;
+                                    szczur.css("transform", "scaleX(1)");
+                                }
+
+                                szczur.css({
+                                    "left": szczurX + "px",
+                                    "top": szczurY + "px"
+                                });
+                            }
+
+                        }else{
+
+                            if(szczur.is(":visible")){
+
+                                if(szczur.data("ruchX") == undefined){
+                                    szczur.data("ruchX", Math.random() * 2 - 1);
+                                    szczur.data("ruchY", Math.random() * 2 - 1);
+                                }
+
+                                if(Math.random() < 0.02){
+                                    szczur.data("ruchX", Math.random() * 2 - 1);
+                                    szczur.data("ruchY", Math.random() * 2 - 1);
+                                }
+
+                                let szczurX = szczur.position().left;
+                                let szczurY = szczur.position().top;
+
+                                szczurX += szczur.data("ruchX") * 3;
+                                szczurY += szczur.data("ruchY") * 3;
+
+                                //muszą byc niestety 2 ify bo takto zle sie obraca szczur
+                                if(szczurX < 0){
+                                    szczur.data("ruchX", szczur.data("ruchX") * -1);
+                                    szczur.css("transform", "scaleX(1)");
+                                }
+
+                                if(szczurX + 80 > $("#pole_gry").width()){
+                                    szczur.data("ruchX", szczur.data("ruchX") * -1);
+                                    szczur.css("transform", "scaleX(-1)");
+                                }
+
+                                if(szczurY < 0 || szczurY + 80 > $("#pole_gry").height()){
+                                    szczur.data("ruchY", szczur.data("ruchY") * -1);
+                                }
+
+                                szczur.css({
+                                    "left": szczurX + "px",
+                                    "top": szczurY + "px"
+                                });
+                            }
+                        }
+                    }
+
+                }, 10);
+            }
 
         });
     </script>
@@ -147,6 +381,12 @@
             <div id="smietnik_hitbox">
                 <img src="zdj/smietnik.png" alt="Smietnik">
             </div>
+
+            <div class="szczur" id="szczur1" hidden><img src="zdj/szczur_chodzacy.png" alt="szczur"></div>
+            <div class="szczur" id="szczur2" hidden><img src="zdj/szczur_chodzacy.png" alt="szczur"></div>
+            <div class="szczur" id="szczur3" hidden><img src="zdj/szczur_chodzacy.png" alt="szczur"></div>
+            <div class="szczur" id="szczur4" hidden><img src="zdj/szczur_chodzacy.png" alt="szczur"></div>
+            <div class="szczur" id="szczur5" hidden><img src="zdj/szczur_chodzacy.png" alt="szczur"></div>
 
             <div id="smiec">
                 <img src="zdj/smieci.png" alt="Smiec">
