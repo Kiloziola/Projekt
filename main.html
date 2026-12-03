@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -15,6 +14,11 @@
     <script>
         $(function(){
 
+            let klawiszGora = "w";
+            let klawiszDol = "s";
+            let klawiszLewo = "a";
+            let klawiszPrawo = "d";
+
             let interwalCzasu;
             let pozostalyCzas = 60;
 
@@ -23,6 +27,8 @@
 
             let smiecX = 0;
             let smiecY = 0;
+
+            let smiec_wartosc = 1;
 
             let liczbaPunktow = 0;
 
@@ -37,6 +43,10 @@
             let szczury = [1, 1, 1, 1, 1];
 
             let graTrwa = false;
+            let graWstrzymana = false;
+
+            $("#rekord_ostatni").text(localStorage.getItem("ostatni_wynik") || 0);
+            $("#rekord_najlepszy").text(localStorage.getItem("wynik_pamiec_najlepszy") || 0);
 
             function rozpocznijGre(){
 
@@ -49,6 +59,7 @@
                 pozostalyCzas = 60;
 
                 graTrwa = true;
+                graWstrzymana = false;
 
                 szczury = [1, 1, 1, 1, 1];
 
@@ -59,10 +70,17 @@
                     $("#szczur" + i).removeData("ruchY");
                 }
 
+                $("#komunikat_wyniku").removeClass("zwyciestwo porazka").text("");
+                $("#wynik_koncowy").removeClass("zwyciestwo porazka").text("WYNIK: ");
+                $("#powod_koncowy").text("");
+
                 $("#licznik_punktow").text("PUNKTY: " + liczbaPunktow);
                 $("#licznik_czasu").text("CZAS: " + pozostalyCzas + "s");
 
                 $("#menu_startowe").hide();
+                $("#nakladka_konca").hide();
+                $("#nakladka_pauzy").hide();
+
                 $("#plansza_gry").show();
 
                 positionX = Math.floor(Math.random() * ($("#pole_gry").width() - 80));
@@ -92,12 +110,16 @@
 
                 interwalCzasu = setInterval(function(){
 
-                    if(!graTrwa){
+                    if(!graTrwa || graWstrzymana){
                         return;
                     }
 
                     if(pozostalyCzas <= 0){
-                        zakonczGre("czas");
+                        if(liczbaPunktow >= 20){
+                            zakonczGre("wygrana");
+                        }else{
+                            zakonczGre("czas");
+                        }
                     }else{
                         $("#licznik_czasu").text("CZAS: " + pozostalyCzas + "s");
                         pozostalyCzas--;
@@ -106,28 +128,145 @@
                 }, 1000);
             }
 
-            $("#start_gry").on("click", function(e){
-                e.preventDefault();
-                rozpocznijGre();
-            });
-
-            $(document).on("keydown", function(event){
+            // Zakończenie gry i wyświetlenie odpowiedniego ekranu
+            function zakonczGre(przyczyna){
 
                 if(!graTrwa){
                     return;
                 }
 
-                if($("#plansza_gry").is(":hidden")){
+                graTrwa = false;
+                graWstrzymana = false;
+
+                clearInterval(interwalCzasu);
+                clearInterval(interwal_lapanie_szczurow);
+                clearInterval(interwal_chodzenie_szczurow);
+
+                $("#wynik_koncowy").text("WYNIK: " + liczbaPunktow);
+                $("#komunikat_wyniku").removeClass("zwyciestwo porazka");
+
+                if(przyczyna == "wygrana"){
+                    $("#komunikat_wyniku").text("WYGRAŁEŚ").addClass("zwyciestwo");
+                    $("#powod_koncowy").text("");
+                }else if(przyczyna == "czas"){
+                    $("#komunikat_wyniku").text("PRZEGRAŁEŚ").addClass("porazka");
+                    $("#powod_koncowy").text("CZAS MINĄŁ");
+                }else{
+                    $("#komunikat_wyniku").text("PRZEGRAŁEŚ").addClass("porazka");
+                    $("#powod_koncowy").text("NO I SZCZUR CI ZABRAŁ ŚMIECI");
+                }
+
+                zapiszWynik();
+
+                $("#nakladka_konca").show();
+            }
+
+            function zapiszWynik(){
+
+                localStorage.setItem("ostatni_wynik", liczbaPunktow);
+
+                $("#rekord_ostatni").text(liczbaPunktow);
+
+                let rekord = Number(localStorage.getItem("wynik_pamiec_najlepszy"));
+
+                if(liczbaPunktow > rekord){
+                    localStorage.setItem("wynik_pamiec_najlepszy", liczbaPunktow);
+                    $("#rekord_najlepszy").text(liczbaPunktow);
+                }
+            }
+
+            $("#start_gry").on("click", function(e){
+                e.preventDefault();
+                rozpocznijGre();
+            });
+
+            // Ponowne rozpoczęcie gry
+            $("#ponowny_start").on("click", function(e){
+                e.preventDefault();
+                rozpocznijGre();
+            });
+
+            // Powrót do menu po zakończeniu gry
+            $("#menu_po_grze").on("click", function(e){
+                e.preventDefault();
+
+                graTrwa = false;
+
+                clearInterval(interwalCzasu);
+                clearInterval(interwal_lapanie_szczurow);
+                clearInterval(interwal_chodzenie_szczurow);
+
+                $("#nakladka_konca").hide();
+                $("#plansza_gry").hide();
+                $("#menu_startowe").show();
+            });
+
+            function zatrzymajGre(){
+
+                if(!graTrwa || graWstrzymana){
                     return;
                 }
 
-                if(event.key.toLowerCase() == "d"){
+                graWstrzymana = true;
+
+                $("#nakladka_pauzy").show();
+                clearInterval(interwalCzasu);
+            }
+
+            function wznowGre(){
+
+                if(!graTrwa || !graWstrzymana){
+                    return;
+                }
+
+                graWstrzymana = false;
+
+                $("#nakladka_pauzy").hide();
+                odliczanie();
+            }
+
+            $("#wznowienie_gry").on("click", function(e){
+                e.preventDefault();
+                wznowGre();
+            });
+
+            $("#menu_z_pauzy").on("click", function(e){
+                e.preventDefault();
+
+                graTrwa = false;
+                graWstrzymana = false;
+
+                clearInterval(interwalCzasu);
+                clearInterval(interwal_lapanie_szczurow);
+                clearInterval(interwal_chodzenie_szczurow);
+
+                $("#nakladka_pauzy").hide();
+                $("#plansza_gry").hide();
+                $("#menu_startowe").show();
+            });
+
+            $(document).on("keydown", function(event){
+
+                if(!graTrwa || graWstrzymana){
+                    return;
+                }
+
+                if(event.key.toLowerCase() == "p"){
+                    zatrzymajGre();
+                    return;
+                }
+
+                if($("#nakladka_konca").is(":visible")){
+                    return;
+                }
+
+                if(event.key.toLowerCase() == klawiszPrawo){
                     positionX += 20;
-                }else if(event.key.toLowerCase() == "a"){
+                }else if(event.key.toLowerCase() == klawiszLewo){
                     positionX -= 20;
-                }else if(event.key.toLowerCase() == "w"){
+                }else if(event.key.toLowerCase() == klawiszGora){
                     positionY -= 20;
-                }else if(event.key.toLowerCase() == "s"){
+                }else if(event.key.toLowerCase() == klawiszDol){
                     positionY += 20;
                 }
 
@@ -175,30 +314,11 @@
                 }
             });
 
-            function zakonczGre(przyczyna){
-
-                if(!graTrwa){
-                    return;
-                }
-
-                graTrwa = false;
-
-                clearInterval(interwalCzasu);
-                clearInterval(interwal_lapanie_szczurow);
-                clearInterval(interwal_chodzenie_szczurow);
-
-                if(przyczyna == "czas"){
-                    alert("KONIEC CZASU! PRZEGRAŁEŚ!");
-                }else{
-                    alert("PRZEGRAŁEŚ! SZCZUR CIĘ ZŁAPAŁ!");
-                }
-            }
-
             function lapanieSzczurow(){
 
                 interwal_lapanie_szczurow = setInterval(function(){
 
-                    if(!graTrwa){
+                    if(!graTrwa || graWstrzymana){
                         return;
                     }
 
@@ -215,7 +335,7 @@
                                 positionY + 80 > parseInt(szczur.css("top"))
                             ){
 
-                                zakonczGre();
+                                zakonczGre("szczur");
                                 return;
                             }
                         }
@@ -255,7 +375,7 @@
 
                 interwal_chodzenie_szczurow = setInterval(function(){
 
-                    if(!graTrwa){
+                    if(!graTrwa || graWstrzymana){
                         return;
                     }
 
@@ -405,7 +525,6 @@
 
     </div>
 
-
     <div id="plansza_gry">
 
         <p id="licznik_czasu">CZAS: </p>
@@ -426,6 +545,28 @@
             <div id="smiec">
                 <img src="zdj/smieci.png" alt="Smiec">
             </div>
+
+        </div>
+
+        <div id="nakladka_pauzy">
+            <p id="napis_pauzy">PAUZA</p>
+
+            <form id="formularz_pauzy">
+                <button id="wznowienie_gry">KONTYNUUJ</button>
+                <button id="menu_z_pauzy">POWRÓT DO MENU</button>
+            </form>
+        </div>
+
+        <div id="nakladka_konca">
+
+            <p id="wynik_koncowy">WYNIK: </p>
+            <p id="komunikat_wyniku"></p>
+            <p id="powod_koncowy"></p>
+
+            <form id="formularz_konca">
+                <button id="ponowny_start">ZAGRAJ PONOWNIE</button>
+                <button id="menu_po_grze">POWRÓT DO MENU</button>
+            </form>
 
         </div>
 

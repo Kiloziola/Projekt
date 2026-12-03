@@ -1,4 +1,3 @@
-
 body {
     margin: 0;
 }
@@ -118,6 +117,152 @@ body {
 
 #licznik_czasu {
     left: 20px;
+}
+
+#nakladka_pauzy {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    background-color: rgba(0, 0, 0, 0.75);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    overflow: hidden;
+}
+
+#napis_pauzy {
+    color: white;
+    font-size: 45px;
+    position: absolute;
+    left: 47%;
+    top: 15vh;
+}
+
+#formularz_pauzy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: absolute;
+    gap: 10px;
+    width: 500px;
+    max-width: 90vw;
+    bottom: 40vh;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#wznowienie_gry {
+    background-color: rgb(183, 0, 255);
+    color: white;
+    border: 2px solid black;
+    padding: 15px 30px;
+    border-radius: 50px;
+    transition: 0.3s;
+    width: 380px;
+    max-width: 90vw;
+    height: 130px;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+#menu_z_pauzy {
+    background-color: rgb(183, 0, 255);
+    color: white;
+    border: 2px solid black;
+    padding: 15px 30px;
+    border-radius: 50px;
+    transition: 0.3s;
+    width: 380px;
+    max-width: 90vw;
+    height: 130px;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+#nakladka_konca {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    background-color: rgba(0, 0, 0, 0.75);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    overflow: hidden;
+}
+
+#wynik_koncowy {
+    color: white;
+    font-size: 45px;
+    position: absolute;
+    left: 45%;
+}
+
+#komunikat_wyniku {
+    color: white;
+    font-size: 45px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 7vh;
+}
+
+#komunikat_wyniku.zwyciestwo {
+    color: green;
+}
+
+#komunikat_wyniku.porazka {
+    color: red;
+}
+
+#powod_koncowy {
+    color: white;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 17vh;
+}
+
+#formularz_konca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: absolute;
+    gap: 10px;
+    width: 500px;
+    max-width: 90vw;
+    bottom: 22vh;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#ponowny_start {
+    background-color: rgb(183, 0, 255);
+    color: white;
+    border: 2px solid black;
+    padding: 20px 40px;
+    border-radius: 45px;
+    width: 400px;
+    max-width: 90vw;
+    height: 150px;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+#menu_po_grze {
+    background-color: rgb(183, 0, 255);
+    color: white;
+    border: 2px solid black;
+    padding: 20px 40px;
+    border-radius: 45px;
+    width: 400px;
+    max-width: 90vw;
+    height: 150px;
+    font-size: 40px;
+    cursor: pointer;
 }
 
 #panel_rekordow {
