@@ -1,6 +1,8 @@
+
 body {
     margin: 0;
 }
+
 #menu_startowe {
     display: block;
     width: 100%;
@@ -59,6 +61,38 @@ body {
     bottom: 570px;
     right: 31%;
     text-align: center;
+}
+
+#plansza_gry {
+    display: none;
+    width: 100%;
+    min-height: 100vh;
+    background-image: url("zdj/arenaTlo.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+#pole_gry {
+    position: absolute;
+    width: 68%;
+    height: 64%;
+    left: 16%;
+    top: 16%;
+}
+
+#smietnik_hitbox {
+    width: 80px;
+    height: 80px;
+    position: absolute;
+}
+
+#smiec {
+    width: 80px;
+    height: 80px;
+    position: absolute;
 }
 
 #panel_rekordow {

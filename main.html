@@ -14,11 +14,68 @@
     <script>
         $(function(){
 
+            let positionX = 0;
+            let positionY = 0;
+
+            $("#start_gry").on("click", function(e){
+                e.preventDefault();
+
+                $("#menu_startowe").hide();
+                $("#plansza_gry").show();
+
+                positionX = Math.floor(Math.random() * ($("#pole_gry").width() - 80));
+                positionY = Math.floor(Math.random() * ($("#pole_gry").height() - 80));
+
+                $("#smietnik_hitbox").css({
+                    "left": positionX + "px",
+                    "top": positionY + "px"
+                });
+            });
+
+            $(document).on("keydown", function(event){
+
+                if($("#plansza_gry").is(":hidden")){
+                    return;
+                }
+
+                if(event.key.toLowerCase() == "d"){
+                    positionX += 20;
+                }else if(event.key.toLowerCase() == "a"){
+                    positionX -= 20;
+                }else if(event.key.toLowerCase() == "w"){
+                    positionY -= 20;
+                }else if(event.key.toLowerCase() == "s"){
+                    positionY += 20;
+                }
+
+                if(positionX <= 0){
+                    positionX = 0;
+                }
+
+                if(positionY <= 0){
+                    positionY = 0;
+                }
+
+                if(positionX + 80 > $("#pole_gry").width()){
+                    positionX = $("#pole_gry").width() - 80;
+                }
+
+                if(positionY + 80 > $("#pole_gry").height()){
+                    positionY = $("#pole_gry").height() - 80;
+                }
+
+                $("#smietnik_hitbox").css({
+                    "left": positionX + "px",
+                    "top": positionY + "px"
+                });
+            });
+
         });
     </script>
 </head>
 
 <body>
+
     <div id="menu_startowe">
 
         <form id="formularz_startowy">
@@ -44,7 +101,25 @@
 
     </div>
 
-    
+
+    <div id="plansza_gry">
+
+        <p id="licznik_czasu">CZAS: </p>
+        <p id="licznik_punktow">PUNKTY: </p>
+
+        <div id="pole_gry">
+
+            <div id="smietnik_hitbox">
+                <img src="zdj/smietnik.png" alt="Smietnik">
+            </div>
+
+            <div id="smiec">
+                <img src="zdj/smieci.png" alt="Smiec">
+            </div>
+
+        </div>
+
+    </div>
 
 </body>
 </html>
