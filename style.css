@@ -101,6 +101,7 @@ body {
     height: 80px;
 }
 
+#licznik_czasu,
 #licznik_punktow {
     color: white;
     -webkit-text-stroke: 1px black;
@@ -109,7 +110,14 @@ body {
     position: fixed;
     top: 3vh;
     margin: 0;
+}
+
+#licznik_punktow {
     right: 20px;
+}
+
+#licznik_czasu {
+    left: 20px;
 }
 
 #panel_rekordow {

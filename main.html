@@ -15,6 +15,9 @@
     <script>
         $(function(){
 
+            let interwalCzasu;
+            let pozostalyCzas = 60;
+
             let positionX = 0;
             let positionY = 0;
 
@@ -37,8 +40,13 @@
 
             function rozpocznijGre(){
 
+                clearInterval(interwalCzasu);
+                clearInterval(interwal_lapanie_szczurow);
+                clearInterval(interwal_chodzenie_szczurow);
+
                 liczbaPunktow = 0;
                 kolejnyProgPunktow = 10;
+                pozostalyCzas = 60;
 
                 graTrwa = true;
 
@@ -52,6 +60,7 @@
                 }
 
                 $("#licznik_punktow").text("PUNKTY: " + liczbaPunktow);
+                $("#licznik_czasu").text("CZAS: " + pozostalyCzas + "s");
 
                 $("#menu_startowe").hide();
                 $("#plansza_gry").show();
@@ -74,6 +83,27 @@
 
                 chodzenieSzczurow();
                 lapanieSzczurow();
+                odliczanie();
+            }
+
+            function odliczanie(){
+
+                clearInterval(interwalCzasu);
+
+                interwalCzasu = setInterval(function(){
+
+                    if(!graTrwa){
+                        return;
+                    }
+
+                    if(pozostalyCzas <= 0){
+                        zakonczGre("czas");
+                    }else{
+                        $("#licznik_czasu").text("CZAS: " + pozostalyCzas + "s");
+                        pozostalyCzas--;
+                    }
+
+                }, 1000);
             }
 
             $("#start_gry").on("click", function(e){
@@ -145,7 +175,7 @@
                 }
             });
 
-            function zakonczGre(){
+            function zakonczGre(przyczyna){
 
                 if(!graTrwa){
                     return;
@@ -153,10 +183,15 @@
 
                 graTrwa = false;
 
+                clearInterval(interwalCzasu);
                 clearInterval(interwal_lapanie_szczurow);
                 clearInterval(interwal_chodzenie_szczurow);
 
-                alert("PRZEGRAŁEŚ! SZCZUR CIĘ ZŁAPAŁ!");
+                if(przyczyna == "czas"){
+                    alert("KONIEC CZASU! PRZEGRAŁEŚ!");
+                }else{
+                    alert("PRZEGRAŁEŚ! SZCZUR CIĘ ZŁAPAŁ!");
+                }
             }
 
             function lapanieSzczurow(){
